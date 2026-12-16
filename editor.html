@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map Editor — Aku, Kamu, dan Kita (3200×1800)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #141722;
+      --bg-panel: #1b2030;
+      --bg-card: #242b3f;
+      --bg-card-hover: #2e3750;
+      --border: #333d57;
+      --accent: #f2c14e;
+      --accent-soft: rgba(242, 193, 78, 0.16);
+      --emerald: #3ec98c;
+      --danger: #e95b6a;
+      --text: #eef2fa;
+      --text-muted: #98a4c0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    /* ===== LAYOUT ===== */
+    #editor-shell {
+      display: grid;
+      grid-template-rows: 50px 1fr 28px;
+      grid-template-columns: 292px 1fr 268px;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ===== TOP TOOLBAR ===== */
+    #topbar {
+      grid-column: 1 / -1;
+      background: #171b29;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      overflow-x: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+    .brand small {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    .sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: #4b5980; }
+    .btn:active { transform: translateY(1px); }
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn.primary {
+      background: #23865c;
+      border-color: var(--emerald);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #2aa06e; }
+    .btn.danger {
+      background: rgba(233, 91, 106, 0.14);
+      border-color: rgba(233, 91, 106, 0.55);
+      color: #ff99a3;
+    }
+    .btn.danger:hover { background: rgba(233, 91, 106, 0.28); }
+    .btn.sm { padding: 4px 7px; font-size: 11px; }
+
+    select.ctrl, input.ctrl {
+      background: var(--bg-dark);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      outline: none;
+    }
+    select.ctrl:focus, input.ctrl:focus { border-color: var(--accent); }
+
+    .bp-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    .bp-box label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bp-box input[type="range"] { width: 54px; accent-color: var(--accent); }
+
+    .spacer { flex: 1; }
+
+    /* ===== LEFT PALETTE ===== */
+    #palette-panel {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 9px 10px 7px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #asset-search {
+      width: 100%;
+      padding: 6px 9px;
+    }
+
+    #cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .cat-tab {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-tab:hover { color: var(--text); border-color: #4b5980; }
+    .cat-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #palette-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      align-content: start;
+    }
+
+    .asset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .asset-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #54648c;
+    }
+    .asset-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .asset-thumb-wrap {
+      width: 100%;
+      height: 66px;
+      border-radius: 5px;
+      background:
+        repeating-conic-gradient(#1f2637 0% 25%, #273046 0% 50%) 50% / 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .asset-thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .asset-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .asset-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* ===== CENTER CANVAS ===== */
+    #viewport {
+      position: relative;
+      background: #0d1018;
+      overflow: hidden;
+    }
+
+    #editor-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      cursor: default;
+    }
+
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 16, 24, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+    }
+    #loading-overlay.hidden { display: none; }
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 26, 40, 0.95);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 30;
+    }
+    #toast.show { opacity: 1; }
+
+    /* ===== RIGHT INSPECTOR ===== */
+    #inspector-panel {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .insp-section {
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .layer-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .layer-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-dark);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .quick-shapes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .field label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+    }
+
+    .insp-preview {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px;
+    }
+    .insp-preview img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: #1b2234;
+      border-radius: 4px;
+      padding: 3px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .insp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .empty-hint {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    /* ===== STATUS BAR ===== */
+    #statusbar {
+      grid-column: 1 / -1;
+      background: #121520;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+    #statusbar strong { color: var(--text); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: #374361; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4c5c85; }
+  </style>
+</head>
+<body>
+  <div id="editor-shell">
+    <!-- TOP TOOLBAR -->
+    <header id="topbar">
+      <div class="brand">
+        <span>🗺️ MAP EDITOR</span>
+      </div>
+      <div class="sep"></div>
+
+      <div class="tb-group">
+        <button id="tool-select" class="btn active" title="Pilih & geser objek (V)">👆 Pilih (V)</button>
+        <button id="tool-stamp" class="btn" title="Pasang aset dari palet (B)">🖌️ Pasang (B)</button>
+        <button id="tool-delete" class="btn" title="Klik objek untuk menghapus (X)">🗑️ Hapus (X)</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="tb-group">
+        <select id="snap-select" class="ctrl" title="Grid Snap">
+          <option value="0">Snap Off</option>
+          <option value="16">Snap 16px</option>
+          <option value="32" selected>Snap 32px (Grid)</option>
+          <option value="64">Snap 64px (Terrain)</option>
+          <option value="128">Snap 128px (Jalan)</option>
+        </select>
+        <button id="btn-zoom-out" class="btn sm" title="Zoom Out">−</button>
+        <span id="zoom-label" style="min-width:34px;text-align:center;font-weight:600;font-size:11px">55%</span>
+        <button id="btn-zoom-in" class="btn sm" title="Zoom In">+</button>
+        <button id="btn-zoom-fit" class="btn sm" title="Fit seluruh peta">Fit</button>
+        <button id="btn-undo" class="btn sm" title="Undo (Ctrl+Z)">↩ Undo</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="bp-box" title="Tampilkan gambar blueprint sebagai panduan jiplak">
+        <label>
+          <input type="checkbox" id="chk-blueprint" />
+          🗺️ Blueprint
+        </label>
+        <input type="range" id="bp-opacity" min="10" max="85" value="45" />
+        <button id="btn-bp-order" class="btn sm" title="Pindah blueprint ke atas atau bawah objek">Di Atas</button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="tb-group">
+        <button id="btn-copy-config" class="btn sm" title="Salin objek MAP_CONFIG ke clipboard">📋 Copy</button>
+        <button id="btn-download-map" class="btn primary sm" title="Download file map.js siap pakai ke folder js/">💾 Download map.js</button>
+        <a href="index.html" target="_blank" class="btn sm" title="Buka game di tab baru">🎮 Game</a>
+      </div>
+    </header>
+
+    <!-- LEFT PALETTE SIDEBAR -->
+    <aside id="palette-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>Palet Aset Pixel Art</span>
+          <span id="palette-count">0 aset</span>
+        </div>
+        <input id="asset-search" class="ctrl" type="text" placeholder="Cari aset (pohon, road, pagar, mobil...)" />
+        <div id="cat-tabs"></div>
+      </div>
+      <div id="palette-grid"></div>
+    </aside>
+
+    <!-- CENTER INTERACTIVE VIEWPORT -->
+    <main id="viewport">
+      <canvas id="editor-canvas"></canvas>
+      <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text">Memuat seluruh sprite &amp; tekstur cozy...</div>
+      </div>
+      <div id="toast"></div>
+    </main>
+
+    <!-- RIGHT INSPECTOR & LAYERS -->
+    <aside id="inspector-panel">
+      <div class="insp-section">
+        <div class="panel-title">
+          <span>Lapisan Peta</span>
+          <button id="btn-clear-roads" class="btn sm danger" title="Kosongkan jalan kotak bawaan agar bisa pasang jalan modular sendiri">Hapus Jalan Kotak</button>
+        </div>
+        <div class="layer-list" id="layer-list"></div>
+      </div>
+
+      <div class="insp-section">
+        <div class="panel-title"><span>Tambah Area Cepat</span></div>
+        <div class="quick-shapes">
+          <button id="add-cement-rect" class="btn sm" title="Tambah lantai semen / trotoar menyatu">+ Semen</button>
+          <button id="add-water-rect" class="btn sm" title="Tambah danau / air organik bertepian tanah">+ Danau</button>
+          <button id="add-road-rect" class="btn sm" title="Tambah jalan aspal kotak">+ Jalan</button>
+          <button id="add-path-rect" class="btn sm" title="Tambah area paving / tanah">+ Paving</button>
+        </div>
+      </div>
+
+      <div class="insp-section" style="flex:1">
+        <div class="panel-title"><span>Properti Objek Terpilih</span></div>
+        <div id="inspector-body">
+          <div class="empty-hint">
+            Klik objek di peta untuk menggeser atau mengubah ukurannya.<br /><br />
+            Atau klik aset di <b>Palet Kiri</b> lalu klik di peta untuk memasangnya!
+          </div>
+        </div>
+      </div>
+
+      <div class="insp-section">
+        <div class="panel-title">
+          <span>Draft Lokal</span>
+          <span id="draft-status" style="color:var(--emerald);font-weight:600">Siap</span>
+        </div>
+        <button id="btn-reset-map" class="btn sm danger" style="width:100%;justify-content:center">🔄 Reset ke js/map.js Asli</button>
+      </div>
+    </aside>
+
+    <!-- STATUS BAR -->
+    <footer id="statusbar">
+      <div>Koordinat: <strong id="coord-label">0, 0</strong> | Alat: <strong id="tool-label">Pilih / Geser</strong></div>
+      <div><b>Space + Drag / Klik Kanan</b>: Geser Peta &nbsp;•&nbsp; <b>Scroll</b>: Zoom &nbsp;•&nbsp; <b>D</b>: Duplikat &nbsp;•&nbsp; <b>Del</b>: Hapus &nbsp;•&nbsp; <b>Ctrl+Z</b>: Undo</div>
+    </footer>
+  </div>
+
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

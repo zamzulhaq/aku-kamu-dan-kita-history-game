@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Aku, Kamu, dan Kita — 2D Pixel RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- =========================================================
+       TITLE / HOME SCREEN (Ilustrasi assets/title_bg.jpg Fullscreen)
+       ========================================================= -->
+  <section id="title-screen" class="screen active">
+    <img id="title-bg-img" class="title-bg-img" src="assets/title_bg.jpg?v=2" alt="Aku, Kamu, dan Kita" />
+
+    <!-- Layer tombol kayu pixel-art interaktif (selalu tampil penuh 100% di semua rasio layar) -->
+    <div id="title-hotspots" class="title-hotspots" aria-label="Menu Utama">
+      <div class="title-menu-stack">
+        <button id="btn-pov-azzam" class="title-wood-btn btn-azzam" type="button" aria-label="AKU (POV Azzam)">
+          <span class="wood-dot dot-azzam" aria-hidden="true"></span>
+          <span class="wood-label">AKU (POV Azzam)</span>
+        </button>
+        <button id="btn-pov-ruhana" class="title-wood-btn btn-ruhana" type="button" aria-label="KAMU (POV Ruhana)">
+          <span class="wood-dot dot-ruhana" aria-hidden="true"></span>
+          <span class="wood-label">KAMU (POV Ruhana)</span>
+        </button>
+        <button id="btn-album-kita" class="title-wood-btn btn-kita" type="button" aria-label="KITA (Album Memori)">
+          <span class="wood-dot dot-kita" aria-hidden="true"></span>
+          <span class="wood-label">KITA (Album Memori)</span>
+        </button>
+      </div>
+      <button id="btn-title-setting" class="title-wood-btn btn-setting-corner" type="button" aria-label="Setting dan Bantuan">
+        <span class="wood-label">&#9881; SETTING</span>
+      </button>
+    </div>
+
+    <!-- Progress bar kecil saat memuat aset -->
+    <div id="loading-bar-wrap" class="loading-bar-wrap">
+      <span id="loading-text">Memuat aset piksel...</span>
+      <div class="loading-track">
+        <div id="loading-fill" class="loading-fill"></div>
+      </div>
+    </div>
+
+    <!-- Modal Album Memori (KITA) -->
+    <div id="album-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="album-title">
+      <div class="pixel-panel album-panel">
+        <div class="modal-header">
+          <h2 id="album-title">ALBUM MEMORI KITA</h2>
+          <button id="btn-close-album" class="pixel-icon-btn" type="button" aria-label="Tutup">X</button>
+        </div>
+        <p class="album-desc">Statistik asli log chat 8&ndash;14 Agustus 2026 &amp; koleksi ikonik kita:</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val accent-azzam">14x</div>
+            <div class="stat-label">Kata "Maaf/Maap" Azzam</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val accent-ruhana">18x</div>
+            <div class="stat-label">Roasting "Yeuu / Dihh"</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val accent-love">55x</div>
+            <div class="stat-label">Panggilan "Kak" Ruhana</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">4-0</div>
+            <div class="stat-label">Skor Bangun Subuh</div>
+          </div>
+        </div>
+
+        <h3 class="album-subhead">Jajanan &amp; Item Memori</h3>
+        <div class="album-items-row">
+          <div class="album-item" title="Dubay Chuwi Kuki">
+            <img src="assets/items/item_dubay_cookie.png" alt="Dubay Chuwi Kuki" class="pixel-img" />
+            <span>Dubay Kuki</span>
+          </div>
+          <div class="album-item" title="Sempol x20">
+            <img src="assets/items/item_sempol.png" alt="Sempol x20" class="pixel-img" />
+            <span>Sempol x20</span>
+          </div>
+          <div class="album-item" title="Cimory Tiramisu">
+            <img src="assets/items/item_cimory_tiramisu.png" alt="Cimory Tiramisu" class="pixel-img" />
+            <span>Cimory</span>
+          </div>
+          <div class="album-item" title="Dimsum Mentai">
+            <img src="assets/items/item_dimsum_mentai.png" alt="Dimsum Mentai" class="pixel-img" />
+            <span>Dimsum</span>
+          </div>
+          <div class="album-item" title="Tas Ruhana (+Speed)">
+            <img src="assets/items/item_tas_ruhana.png" alt="Tas Ruhana" class="pixel-img" />
+            <span>Tas +Speed</span>
+          </div>
+          <div class="album-item" title="Novel Bab 2">
+            <img src="assets/items/item_novel_bab2.png" alt="Novel Bab 2" class="pixel-img" />
+            <span>Novel Bab 2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       IN-GAME SCREEN (100% Fullscreen Desktop & Mobile)
+       ========================================================= -->
+  <section id="game-screen" class="screen">
+    <div id="game-shell" class="game-shell">
+      <div id="viewport-wrap" class="viewport-wrap">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- HUD Pojok Kiri Atas (Ringkas) -->
+        <div class="hud-top-left pixel-hud">
+          <div class="hud-avatar-box" id="hud-avatar-box">
+            <img id="hud-avatar" src="assets/azzam/azzam_portrait.png" alt="Avatar" class="pixel-img" />
+          </div>
+          <div class="hud-char-meta">
+            <div class="hud-name-row">
+              <span id="hud-char-name" class="hud-char-name">Azzam</span>
+              <span id="hud-speed-badge" class="speed-badge hidden" title="Tas Ruhana dititipkan ke Azzam">+SPEED</span>
+              <button id="btn-switch-char" class="hud-mini-btn" type="button" title="Ganti Karakter (E)">&#8644;</button>
+            </div>
+            <div class="love-meter-wrap" title="Love Meter">
+              <span class="heart-pulse">&#10084;</span>
+              <div class="love-track">
+                <div id="hud-love-fill" class="love-fill" style="width: 78%"></div>
+              </div>
+              <span id="hud-love-pct" class="love-pct">78%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD Pojok Kanan Atas (Ringkas: Lokasi, Pasangan, HP, TAS, Setting) -->
+        <div class="hud-top-right">
+          <div class="pixel-hud hud-zone-box">
+            <div id="hud-zone-name" class="hud-zone-name">Residential &amp; School District</div>
+            <div class="hud-partner-row">
+              <span id="hud-partner-status" class="status-pill status-follow">Ruhana: FOLLOW</span>
+            </div>
+          </div>
+          <div class="hud-shortcuts">
+            <button id="btn-open-phone" class="hud-short-btn btn-hud-phone" type="button" title="Buka HP In-Game (P)">HP</button>
+            <button id="btn-open-inv" class="hud-short-btn btn-hud-tas" type="button" title="Buka Tas / Inventory (I)">TAS</button>
+            <button id="btn-open-settings" class="hud-short-btn btn-hud-setting" type="button" title="Setting &amp; Bantuan">&#9881;</button>
+          </div>
+        </div>
+
+        <!-- Transisi Fade Portal Pintu -->
+        <div id="portal-fade" class="portal-fade"></div>
+
+        <!-- Toast Singkat -->
+        <div id="toast-banner" class="toast-banner hidden"></div>
+
+        <!-- Popover Emote Cepat -->
+        <div id="emote-wheel" class="emote-wheel pixel-panel hidden" role="menu">
+          <div class="emote-title">PILIH EMOTE</div>
+          <div id="emote-list" class="emote-list"></div>
+        </div>
+
+        <!-- Kotak Dialog Visual Novel -->
+        <div id="vn-dialog-overlay" class="vn-dialog-overlay hidden" role="dialog" aria-modal="true">
+          <div class="vn-portraits-row">
+            <div class="vn-portrait-frame vn-left">
+              <img id="vn-portrait-left" src="assets/azzam/azzam_portrait.png" alt="Pemain" class="pixel-img" />
+            </div>
+            <div class="vn-portrait-frame vn-right">
+              <img id="vn-portrait-right" src="assets/ruhana/ruhana_portrait.png" alt="Lawan Bicara" class="pixel-img" />
+            </div>
+          </div>
+          <div class="vn-box pixel-panel">
+            <div class="vn-box-top">
+              <span id="vn-speaker-name" class="vn-speaker-tag">Nama</span>
+              <button id="vn-btn-close" class="vn-close-x" type="button" aria-label="Tutup Dialog">X</button>
+            </div>
+            <p id="vn-dialog-text" class="vn-dialog-text"></p>
+            <div id="vn-choices" class="vn-choices"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controller Deck (Virtual Analog + Action Pad) -->
+      <div id="controller-deck" class="controller-deck">
+        <div class="analog-zone">
+          <div id="analog-base" class="analog-base" aria-label="Virtual Analog">
+            <div class="analog-cross-h"></div>
+            <div class="analog-cross-v"></div>
+            <div id="analog-knob" class="analog-knob"></div>
+          </div>
+          <span class="deck-hint">GERAK</span>
+        </div>
+
+        <div class="deck-center-info">
+          <div id="deck-pose-label" class="deck-pose-label">IDLE</div>
+          <div id="deck-coords" class="deck-coords">X:0 Y:0</div>
+        </div>
+
+        <div class="action-pad">
+          <button id="btn-act-emote" class="pad-btn pad-sec btn-emote" type="button" data-action="emote">EMOTE</button>
+          <button id="btn-act-special" class="pad-btn pad-sec btn-special" type="button" data-action="special">AKSI</button>
+          <button id="btn-act-run" class="pad-btn pad-sec btn-run" type="button" data-action="run">RUN</button>
+          <button id="btn-act-jump" class="pad-btn pad-sec btn-jump" type="button" data-action="jump">JUMP</button>
+          <button id="btn-act-primary" class="pad-btn pad-main" type="button" data-action="interact">K</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL HP IN-GAME
+         ========================================================= -->
+    <div id="phone-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="HP In-Game">
+      <div class="phone-frame">
+        <div class="phone-topbar">
+          <span class="phone-signal">4G &bull; 98%</span>
+          <span class="phone-title">HP KITA</span>
+          <button id="btn-close-phone" class="pixel-icon-btn phone-close" type="button" aria-label="Tutup HP">X</button>
+        </div>
+
+        <div class="phone-tabs">
+          <button type="button" class="phone-tab-btn active" data-tab="chat">CHAT</button>
+          <button type="button" class="phone-tab-btn" data-tab="quiz">KUIS</button>
+          <button type="button" class="phone-tab-btn" data-tab="quests">MISI</button>
+        </div>
+
+        <div id="phone-tab-chat" class="phone-body">
+          <div id="phone-chat-log" class="phone-chat-log"></div>
+          <div class="phone-preset-label">Balas Cepat:</div>
+          <div id="phone-chat-presets" class="phone-chat-presets"></div>
+        </div>
+
+        <div id="phone-tab-quiz" class="phone-body hidden">
+          <div id="phone-quiz-box" class="phone-quiz-box"></div>
+        </div>
+
+        <div id="phone-tab-quests" class="phone-body hidden">
+          <div id="phone-quest-list" class="phone-quest-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL INVENTORY / SHARED BAG 4x3
+         ========================================================= -->
+    <div id="inventory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Inventory">
+      <div class="pixel-panel inv-panel">
+        <div class="modal-header">
+          <h2>TAS BERSAMA (INVENTORY)</h2>
+          <button id="btn-close-inv" class="pixel-icon-btn" type="button" aria-label="Tutup Tas">X</button>
+        </div>
+
+        <div id="inv-grid" class="inv-grid"></div>
+
+        <div class="inv-detail-box">
+          <div class="inv-detail-head">
+            <span id="inv-detail-name" class="inv-detail-name">Pilih Item</span>
+            <span id="inv-detail-cat" class="inv-detail-cat"></span>
+          </div>
+          <p id="inv-detail-desc" class="inv-detail-desc"></p>
+          <div id="inv-detail-actions" class="inv-detail-actions"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL GLOBAL: SETTING & BANTUAN (Bisa dibuka dari Home & In-Game)
+       ========================================================= -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="pixel-panel settings-panel">
+      <div class="modal-header">
+        <h2 id="settings-title">&#9881; SETTING &amp; BANTUAN</h2>
+        <button id="btn-close-settings" class="pixel-icon-btn" type="button" aria-label="Tutup Setting">X</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab-btn active" data-stab="guide">PANDUAN / KONTROL</button>
+        <button type="button" class="settings-tab-btn" data-stab="prefs">PENGATURAN</button>
+      </div>
+
+      <!-- Tab 1: Panduan & Kontrol -->
+      <div id="settings-tab-guide" class="settings-body">
+        <div class="controls-list">
+          <div class="ctrl-row"><kbd>W A S D</kbd> / <kbd>&uarr;&darr;&larr;&rarr;</kbd><span>Gerak 4 arah di peta</span></div>
+          <div class="ctrl-row"><kbd>Shift</kbd><span>Lari (Sprint)</span></div>
+          <div class="ctrl-row"><kbd>Space</kbd><span>Lompat</span></div>
+          <div class="ctrl-row"><kbd>K</kbd> / <kbd>Enter</kbd><span>Interaksi / Dialog NPC &amp; Pasangan</span></div>
+          <div class="ctrl-row"><kbd>Z</kbd><span>Bonk Usil (dekat Ruhana) / Aksi Spesial</span></div>
+          <div class="ctrl-row"><kbd>P</kbd><span>Buka HP In-Game (Chat, Kuis, Misi)</span></div>
+          <div class="ctrl-row"><kbd>I</kbd><span>Buka Tas Bersama (Inventory)</span></div>
+          <div class="ctrl-row"><kbd>Q</kbd><span>Buka Emote Cepat</span></div>
+          <div class="ctrl-row"><kbd>E</kbd> / <kbd>Tab</kbd><span>Switch POV Azzam &harr; Ruhana</span></div>
+          <div class="ctrl-row"><kbd>Esc</kbd><span>Tutup Dialog / Modal</span></div>
+        </div>
+        <div class="guide-tips">
+          <strong>Tips Bermain:</strong>
+          <ul>
+            <li>Injak kotak pintu bercahaya untuk masuk ke <em>Rumah Ruhana</em>, <em>Rumah Azzam (2 Lt)</em>, &amp; <em>Sekolah Bentuk L</em>.</li>
+            <li>Titipkan <strong>Tas Ruhana</strong> ke Azzam di menu <strong>TAS</strong> agar kecepatan gerak Ruhana naik <strong>+45%</strong>!</li>
+            <li>Tekan <strong>Z</strong> di dekat Ruhana untuk usil (Bonk) &mdash; dia akan ngambek 4,5 detik lalu otomatis menyusul.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tab 2: Pengaturan -->
+      <div id="settings-tab-prefs" class="settings-body hidden">
+        <div class="pref-row">
+          <div class="pref-info">
+            <div class="pref-title">Virtual Analog (PAD)</div>
+            <div class="pref-desc">Tampilkan / sembunyikan kontrol sentuh di layar.</div>
+          </div>
+          <button id="btn-pref-pad" type="button" class="pref-toggle-btn">MATI</button>
+        </div>
+
+        <div id="pref-home-wrap" class="pref-home-wrap">
+          <button id="btn-back-home" type="button" class="pixel-btn btn-home-return">
+            Kembali ke Home Page
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

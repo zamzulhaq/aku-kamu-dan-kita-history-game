@@ -1,0 +1,6 @@
+raw_assets/
+__pycache__/
+*.py
+*.pyc
+*.md
+.git/

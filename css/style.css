@@ -1,0 +1,1598 @@
+/* ==========================================================================
+   Aku, Kamu, dan Kita — 16-Bit Cozy Retro Pixel RPG Stylesheet
+   Berdasarkan design.md (Color Tokens, Pixel Typography & Viewport Scaling)
+   ========================================================================== */
+
+:root {
+  --bg-dark-navy: #14121F;
+  --panel-cream: #F5E6C8;
+  --panel-cream-dark: #D6C3A5;
+  --border-wood: #4A3525;
+  --text-primary: #231915;
+  --text-light: #FFF8EB;
+  --accent-azzam: #5D9CEC;
+  --accent-ruhana: #AC92EC;
+  --accent-love: #FF6B8B;
+  --accent-ngambek: #E9573F;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-dialog: 'VT323', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark-navy);
+  color: var(--text-light);
+  font-family: var(--font-dialog);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas,
+.pixel-img {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   SCREENS
+   ========================================================================== */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ==========================================================================
+   TITLE / HOME SCREEN (100% Full-bleed assets/title_bg.jpg + Wooden Pixel Buttons)
+   ========================================================================== */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-dark-navy);
+}
+
+.title-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  pointer-events: none;
+}
+
+.title-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 16px calc(clamp(16px, 3.2vh, 30px) + env(safe-area-inset-bottom));
+}
+
+.title-menu-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, 1.3vh, 12px);
+  width: min(88vw, clamp(280px, 31vw, 420px));
+  pointer-events: none;
+}
+
+/* Tombol papan kayu pixel-art persis gaya ilustrasi title_bg */
+.title-wood-btn {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  min-height: clamp(36px, 6.2vh, 52px);
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 224, 178, 0.04) 0px,
+      rgba(255, 224, 178, 0.04) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    linear-gradient(180deg, #7C5133 0%, #613D24 55%, #4A2D19 100%);
+  border: 3px solid #24140B;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 2px 0 #A7734C,
+    inset 0 -2px 0 #351E10,
+    inset 2px 0 0 #8E5F3E,
+    inset -2px 0 0 #3E2414,
+    0 4px 0 rgba(16, 14, 24, 0.85),
+    0 6px 14px rgba(10, 10, 18, 0.45);
+  color: #FFF7E6;
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 1.45vh, 13px);
+  letter-spacing: 0.4px;
+  text-shadow: 2px 2px 0 #23130A;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
+}
+
+.title-wood-btn:hover,
+.title-wood-btn:focus-visible {
+  outline: none;
+  filter: brightness(1.12);
+  box-shadow:
+    inset 0 2px 0 #FFDFA0,
+    inset 0 -2px 0 #351E10,
+    0 0 14px rgba(255, 214, 128, 0.55),
+    0 4px 0 rgba(16, 14, 24, 0.85);
+}
+
+.title-wood-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 #8E5F3E,
+    inset 0 -1px 0 #351E10,
+    0 2px 0 rgba(16, 14, 24, 0.9);
+}
+
+.title-wood-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.wood-dot {
+  width: clamp(9px, 1.5vh, 12px);
+  height: clamp(9px, 1.5vh, 12px);
+  flex-shrink: 0;
+  border: 2px solid #24140B;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45);
+}
+.dot-azzam { background: #5D9CEC; }
+.dot-ruhana { background: #AC92EC; }
+.dot-kita { background: #F0B44C; }
+
+.btn-setting-corner {
+  position: fixed;
+  right: clamp(14px, 2vw, 28px);
+  bottom: calc(clamp(16px, 3.2vh, 30px) + env(safe-area-inset-bottom));
+  width: auto;
+  min-height: clamp(34px, 5.6vh, 46px);
+  padding: 8px 14px;
+  font-size: clamp(8px, 1.25vh, 11px);
+  z-index: 3;
+}
+
+@media (max-width: 680px) {
+  .btn-setting-corner {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    right: 12px;
+    padding: 8px 11px;
+  }
+}
+
+/* Loading bar ringkas di tepi bawah */
+.loading-bar-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: min(88vw, 360px);
+  padding: 8px 10px;
+  background: rgba(20, 18, 31, 0.88);
+  border: 3px solid var(--border-wood);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--panel-cream);
+  text-align: center;
+}
+
+.loading-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-dark-navy);
+  border: 2px solid var(--border-wood);
+  padding: 1px;
+}
+
+.loading-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent-love);
+  transition: width 0.12s linear;
+}
+
+/* Pixel button generik (dipakai di modal) */
+.pixel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--text-primary);
+  background: var(--panel-cream);
+  border: 3px solid var(--border-wood);
+  box-shadow: inset 0 -3px 0 var(--panel-cream-dark), 0 3px 0 var(--bg-dark-navy);
+  cursor: pointer;
+}
+
+.pixel-btn:active {
+  transform: translateY(2px);
+}
+
+/* ==========================================================================
+   MODAL ALBUM MEMORI
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(20, 18, 31, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.pixel-panel {
+  background: var(--panel-cream);
+  color: var(--text-primary);
+  border: 4px solid var(--border-wood);
+  box-shadow:
+    inset 0 0 0 3px var(--panel-cream-dark),
+    0 6px 0 var(--bg-dark-navy);
+}
+
+.album-panel {
+  width: min(94vw, 480px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 16px;
+  text-align: left;
+  touch-action: pan-y;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-header h2 {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.pixel-icon-btn {
+  width: 30px;
+  height: 30px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  background: var(--accent-ngambek);
+  color: var(--text-light);
+  border: 3px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.album-desc {
+  font-size: 18px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  padding: 8px;
+  text-align: center;
+}
+
+.stat-val {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.stat-val.accent-azzam { color: #2E6DC0; }
+.stat-val.accent-ruhana { color: #7553C2; }
+.stat-val.accent-love { color: #D93B62; }
+
+.stat-label {
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.album-subhead {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+
+.album-items-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.album-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: #FFF8EB;
+  border: 2px solid var(--panel-cream-dark);
+  font-size: 15px;
+  text-align: center;
+}
+
+.album-item img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   IN-GAME LAYOUT — 100% FULL SCREEN (Desktop & Mobile)
+   ========================================================================== */
+#game-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg-dark-navy);
+}
+
+.game-shell {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+}
+
+.viewport-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: #233229;
+  overflow: hidden;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Desktop: Controller deck disembunyikan kecuali saat toggle PAD di Setting aktif */
+.controller-deck {
+  display: none;
+}
+
+.game-shell.show-desktop-pad .controller-deck {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 22px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.game-shell.show-desktop-pad .analog-zone,
+.game-shell.show-desktop-pad .action-pad {
+  pointer-events: auto;
+  opacity: 0.85;
+}
+
+.game-shell.show-desktop-pad .deck-center-info {
+  display: none;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+}
+
+/* ==========================================================================
+   IN-GAME HUD (design.md §3.2)
+   ========================================================================== */
+.pixel-hud {
+  background: rgba(245, 230, 200, 0.94);
+  color: var(--text-primary);
+  border: 3px solid var(--border-wood);
+  box-shadow: 0 3px 0 rgba(20, 18, 31, 0.75);
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+}
+
+.hud-avatar-box {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--border-wood);
+  background: var(--bg-dark-navy);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hud-avatar-box.pov-azzam { border-color: var(--accent-azzam); }
+.hud-avatar-box.pov-ruhana { border-color: var(--accent-ruhana); }
+
+.hud-avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hud-char-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-char-name {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+.hud-mini-btn {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  background: var(--panel-cream-dark);
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.hud-mini-btn:active {
+  transform: translateY(1px);
+}
+
+.love-meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.heart-pulse {
+  font-size: 12px;
+  color: var(--accent-love);
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+.love-track {
+  width: 68px;
+  height: 8px;
+  background: #3A2920;
+  border: 2px solid var(--border-wood);
+}
+
+.love-fill {
+  height: 100%;
+  background: var(--accent-love);
+  transition: width 0.25s ease;
+}
+
+.love-pct {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+/* HUD Kanan Atas */
+.hud-top-right {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.hud-zone-box {
+  padding: 5px 8px;
+  text-align: right;
+}
+
+.hud-zone-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  margin-bottom: 3px;
+}
+
+.status-pill {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 2px 5px;
+  border: 2px solid var(--border-wood);
+  color: var(--text-light);
+}
+
+.status-follow { background: #3D8B5E; }
+.status-wait { background: #C28627; }
+.status-ngambek { background: var(--accent-ngambek); }
+
+.hud-shortcuts {
+  display: flex;
+  gap: 4px;
+}
+
+.hud-short-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 4px 6px;
+  background: var(--panel-cream);
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  box-shadow: 0 2px 0 rgba(20, 18, 31, 0.75);
+  cursor: pointer;
+}
+
+.hud-short-btn:active {
+  transform: translateY(1px);
+}
+
+/* Toast Banner */
+.toast-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: 90%;
+  padding: 6px 12px;
+  background: rgba(20, 18, 31, 0.88);
+  color: var(--text-light);
+  border: 3px solid var(--panel-cream);
+  font-family: var(--font-dialog);
+  font-size: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Emote Wheel Popover */
+.emote-wheel {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 10px;
+  width: min(92%, 340px);
+}
+
+.emote-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.emote-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.emote-chip {
+  font-family: var(--font-dialog);
+  font-size: 19px;
+  padding: 4px 10px;
+  background: #FFF8EB;
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.emote-chip:active {
+  background: var(--panel-cream-dark);
+}
+
+/* ==========================================================================
+   VIRTUAL ANALOG & ACTION PAD (design.md §3.3)
+   ========================================================================== */
+.analog-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.analog-base {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2A263D 0%, #1B1829 72%);
+  border: 4px solid var(--border-wood);
+  box-shadow: inset 0 0 0 3px #3E3654, 0 4px 0 #0A0912;
+  touch-action: none;
+}
+
+.analog-cross-h,
+.analog-cross-v {
+  position: absolute;
+  background: rgba(245, 230, 200, 0.14);
+  pointer-events: none;
+}
+
+.analog-cross-h {
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.analog-cross-v {
+  top: 16px;
+  bottom: 16px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+}
+
+.analog-knob {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--panel-cream);
+  border: 4px solid var(--border-wood);
+  box-shadow: inset 0 -4px 0 var(--panel-cream-dark), 0 3px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.analog-knob.active {
+  background: #FFF8EB;
+  border-color: var(--accent-azzam);
+}
+
+.deck-hint {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--panel-cream-dark);
+}
+
+.deck-center-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.deck-pose-label {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 4px 7px;
+  background: #231F34;
+  border: 2px solid var(--border-wood);
+  color: var(--panel-cream);
+}
+
+.deck-coords {
+  font-family: var(--font-dialog);
+  font-size: 16px;
+  color: var(--panel-cream-dark);
+}
+
+/* Action Pad: Main 56px + 4 Secondary 42px melingkari */
+.action-pad {
+  position: relative;
+  width: 148px;
+  height: 132px;
+  touch-action: none;
+}
+
+.pad-btn {
+  position: absolute;
+  border-radius: 50%;
+  font-family: var(--font-pixel);
+  border: 3px solid var(--border-wood);
+  box-shadow: 0 3px 0 #0A0912;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pad-btn:active,
+.pad-btn.pressed {
+  transform: translateY(2px) scale(0.95);
+  box-shadow: 0 1px 0 #0A0912;
+}
+
+.pad-main {
+  width: 56px;
+  height: 56px;
+  right: 8px;
+  bottom: 12px;
+  font-size: 13px;
+  background: linear-gradient(180deg, #FFE8A3 0%, #F0C264 100%);
+  color: var(--text-primary);
+}
+
+.pad-sec {
+  width: 42px;
+  height: 42px;
+  font-size: 7px;
+  background: var(--panel-cream);
+  color: var(--text-primary);
+}
+
+.btn-run {
+  left: 6px;
+  bottom: 10px;
+  background: #D9EBFF;
+}
+
+.btn-jump {
+  left: 26px;
+  top: 28px;
+  background: #E8DCFF;
+}
+
+.btn-emote {
+  right: 34px;
+  top: 2px;
+  background: #FFE0E8;
+}
+
+.btn-special {
+  right: 0;
+  top: 20px;
+  background: #FCEAD2;
+}
+
+/* ==========================================================================
+   MOBILE PORTRAIT (9:16 — 65% Canvas Atas + 35% Controller Deck Bawah)
+   design.md §2.1
+   ========================================================================== */
+@media (max-width: 768px) and (orientation: portrait) {
+  .desktop-only,
+  .desktop-key-guide {
+    display: none !important;
+  }
+
+  .game-shell {
+    padding: 0;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .viewport-wrap {
+    width: 100vw;
+    height: 65dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    border-bottom: 4px solid var(--border-wood);
+    box-shadow: none;
+  }
+
+  .controller-deck {
+    display: flex;
+    width: 100vw;
+    height: 35dvh;
+    background: linear-gradient(180deg, #1B182A 0%, #14121F 100%);
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
+   MOBILE LANDSCAPE (16:9 — 100% Fullscreen + Overlay Transparan 0.75)
+   design.md §2.1
+   ========================================================================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  .desktop-only,
+  .desktop-key-guide,
+  .deck-center-info {
+    display: none !important;
+  }
+
+  .game-shell {
+    padding: 0;
+    gap: 0;
+  }
+
+  .viewport-wrap {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    box-shadow: none;
+  }
+
+  .controller-deck {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 18px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .analog-zone,
+  .action-pad {
+    pointer-events: auto;
+    opacity: 0.75;
+  }
+}
+
+
+/* ==========================================================================
+   TAHAP 3: +SPEED BADGE, PORTAL FADE, VISUAL NOVEL DIALOG, HP & INVENTORY
+   ========================================================================== */
+.speed-badge {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 2px 4px;
+  background: #2C8C5A;
+  color: #FFF8EB;
+  border: 2px solid var(--border-wood);
+}
+
+.btn-hud-phone {
+  background: #DCEBFF;
+}
+
+.btn-hud-tas {
+  background: #FFE8C2;
+}
+
+.portal-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: var(--bg-dark-navy);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.portal-fade.active {
+  opacity: 1;
+}
+
+/* --- Visual Novel Dialog Overlay (design.md §3.4) --- */
+.vn-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 8px 0 10px;
+  background: linear-gradient(180deg, rgba(20, 18, 31, 0.05) 0%, rgba(20, 18, 31, 0.55) 100%);
+}
+
+.vn-portraits-row {
+  width: 92%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: -4px;
+  padding: 0 6px;
+  pointer-events: none;
+}
+
+.vn-portrait-frame {
+  width: clamp(64px, 16vw, 96px);
+  height: clamp(64px, 16vw, 96px);
+  background: #252236;
+  border: 4px solid var(--border-wood);
+  box-shadow: 0 4px 0 var(--bg-dark-navy);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vn-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vn-box {
+  width: 92%;
+  padding: 10px 12px 10px;
+  position: relative;
+}
+
+.vn-box-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.vn-speaker-tag {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 3px 8px;
+  background: var(--border-wood);
+  color: var(--text-light);
+}
+
+.vn-close-x {
+  width: 24px;
+  height: 24px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  background: var(--accent-ngambek);
+  color: var(--text-light);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.vn-dialog-text {
+  font-family: var(--font-dialog);
+  font-size: clamp(17px, 3.6vw, 20px);
+  line-height: 1.3;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.vn-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vn-choice-btn {
+  font-family: var(--font-dialog);
+  font-size: 18px;
+  padding: 4px 10px;
+  background: #FFF8EB;
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  box-shadow: 0 2px 0 var(--panel-cream-dark);
+  cursor: pointer;
+}
+
+.vn-choice-btn:hover {
+  background: #FFEFC8;
+}
+
+.vn-choice-btn.choice-primary {
+  background: #FFE29A;
+  font-weight: bold;
+}
+
+/* --- Modal HP In-Game (design.md §3.5) --- */
+.phone-frame {
+  width: min(92vw, 370px);
+  max-height: 86vh;
+  background: #1E1B2E;
+  border: 5px solid var(--border-wood);
+  box-shadow: inset 0 0 0 3px #3E3654, 0 8px 0 #09080F;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.phone-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: #14121F;
+  border-bottom: 3px solid var(--border-wood);
+}
+
+.phone-signal {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #8CD99B;
+}
+
+.phone-title {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--panel-cream);
+}
+
+.phone-close {
+  width: 24px;
+  height: 24px;
+  font-size: 9px;
+}
+
+.phone-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #2B2640;
+  border-bottom: 3px solid var(--border-wood);
+}
+
+.phone-tab-btn {
+  padding: 9px 4px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  background: transparent;
+  color: var(--panel-cream-dark);
+  border: none;
+  border-right: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.phone-tab-btn:last-child {
+  border-right: none;
+}
+
+.phone-tab-btn.active {
+  background: var(--panel-cream);
+  color: var(--text-primary);
+}
+
+.phone-body {
+  padding: 10px;
+  background: var(--panel-cream);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 66vh;
+}
+
+.phone-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #ECE2CE;
+  border: 3px solid var(--panel-cream-dark);
+}
+
+.chat-bubble {
+  max-width: 86%;
+  padding: 6px 8px;
+  border: 2px solid var(--border-wood);
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.chat-bubble.chat-me {
+  align-self: flex-end;
+  background: #D9F2D0;
+}
+
+.chat-bubble.chat-other {
+  align-self: flex-start;
+  background: #FFF8EB;
+}
+
+.chat-sender {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #5C4636;
+  margin-bottom: 2px;
+}
+
+.phone-preset-label {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #5C4636;
+}
+
+.phone-chat-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-preset-btn {
+  text-align: left;
+  font-family: var(--font-dialog);
+  font-size: 17px;
+  padding: 6px 8px;
+  background: #FFF8EB;
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.chat-preset-btn:hover {
+  background: #FFEEC7;
+}
+
+/* Kuis Memori Chat */
+.phone-quiz-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-progress {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #6B4EA8;
+}
+
+.quiz-question {
+  padding: 8px;
+  background: #F4ECFF;
+  border: 3px solid #6B4EA8;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-opt-btn {
+  text-align: left;
+  font-family: var(--font-dialog);
+  font-size: 18px;
+  padding: 6px 9px;
+  background: #FFF8EB;
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.quiz-opt-btn.correct {
+  background: #CBEFD2;
+  border-color: #2B7A4B;
+}
+
+.quiz-opt-btn.wrong {
+  background: #FAD2CC;
+  border-color: var(--accent-ngambek);
+}
+
+.quiz-feedback {
+  padding: 8px;
+  background: #FFF8EB;
+  border: 2px solid var(--border-wood);
+  font-size: 17px;
+  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-next-btn {
+  align-self: flex-end;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 6px 10px;
+  background: var(--accent-ruhana);
+  color: var(--text-light);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.quiz-result {
+  text-align: center;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.quiz-score-big {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  color: #6B4EA8;
+}
+
+.quiz-fact {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+/* Quest Log Tab */
+.phone-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-card {
+  padding: 8px;
+  background: #FFF8EB;
+  border: 2px solid var(--border-wood);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quest-card.claimed {
+  border-color: #2E6DC0;
+  background: #EDF5FF;
+}
+
+.quest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.quest-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+}
+
+.quest-badge {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 2px 5px;
+  background: var(--panel-cream-dark);
+  border: 2px solid var(--border-wood);
+}
+
+.quest-card.claimed .quest-badge {
+  background: var(--accent-azzam);
+  color: var(--text-light);
+}
+
+.quest-desc {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.quest-action-btn {
+  align-self: flex-end;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 5px 8px;
+  background: var(--panel-cream);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+/* --- Modal Inventory 4x3 Grid (design.md §3.6) --- */
+.inv-panel {
+  width: min(94vw, 440px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  touch-action: pan-y;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.inv-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  box-shadow: inset 0 0 0 2px var(--panel-cream-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.inv-slot.selected {
+  border-color: var(--accent-azzam);
+  background: #E9F3FF;
+  box-shadow: inset 0 0 0 2px var(--accent-azzam);
+}
+
+.inv-slot.empty {
+  background: rgba(214, 195, 165, 0.45);
+  cursor: default;
+}
+
+.inv-slot img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.slot-qty,
+.slot-badge {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  padding: 1px 3px;
+  background: rgba(20, 18, 31, 0.85);
+  color: var(--text-light);
+}
+
+.slot-badge.badge-speed {
+  background: #2C8C5A;
+}
+
+.inv-detail-box {
+  padding: 10px;
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.inv-detail-name {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+.inv-detail-cat {
+  font-family: var(--font-dialog);
+  font-size: 16px;
+  color: #6B4EA8;
+  font-weight: bold;
+}
+
+.inv-detail-desc {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.inv-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.inv-act-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 7px 9px;
+  background: var(--panel-cream);
+  color: var(--text-primary);
+  border: 2px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.inv-act-btn.btn-highlight {
+  background: #FFE29A;
+}
+
+
+/* ==========================================================================
+   MODAL SETTING & BANTUAN (Panduan Kontrol & Pengaturan)
+   ========================================================================== */
+.btn-hud-setting {
+  background: #ECE2CE;
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.settings-panel {
+  width: min(94vw, 470px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  touch-action: pan-y;
+}
+
+.settings-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.settings-tab-btn {
+  padding: 8px 6px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  background: var(--panel-cream-dark);
+  color: var(--text-primary);
+  border: 3px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.settings-tab-btn.active {
+  background: #FFF8EB;
+  border-color: var(--accent-azzam);
+}
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  padding: 8px 10px;
+}
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+  border-bottom: 1px dashed var(--panel-cream-dark);
+  padding-bottom: 3px;
+}
+
+.ctrl-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ctrl-row kbd {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 2px 5px;
+  background: #252236;
+  color: var(--text-light);
+  border: 2px solid var(--border-wood);
+  white-space: nowrap;
+}
+
+.guide-tips {
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  padding: 8px 10px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.guide-tips ul {
+  margin-top: 4px;
+  padding-left: 18px;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFF8EB;
+  border: 3px solid var(--border-wood);
+  padding: 10px;
+}
+
+.pref-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  margin-bottom: 3px;
+}
+
+.pref-desc {
+  font-size: 16px;
+  color: #5C4636;
+}
+
+.pref-toggle-btn {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 7px 12px;
+  background: var(--panel-cream-dark);
+  color: var(--text-primary);
+  border: 3px solid var(--border-wood);
+  cursor: pointer;
+}
+
+.pref-toggle-btn.on {
+  background: #3D8B5E;
+  color: var(--text-light);
+}
+
+.btn-home-return {
+  background: #FFE29A;
+}
